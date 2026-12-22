@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 96" width="700" height="96" role="img" aria-labelledby="title description" font-family="Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Success on unseen picture messaging tasks</title>
+<desc id="description">The base harness passed 68 of 120 tasks. The WME revision passed 101 of 119 valid tasks.</desc>
+<rect x="0" y="0" width="700" height="96" fill="#ffffff"/>
+<text x="10" y="32" text-anchor="start" font-size="20" font-weight="400" fill="#1b3246">Base harness</text><rect x="175" y="15" width="410" height="20" fill="#e0e7eb"/><rect x="175" y="15" width="232.33" height="20" fill="#587289"/><text x="690" y="33" text-anchor="end" font-size="22" font-weight="600" fill="#587289">57%</text>
+<text x="10" y="78" text-anchor="start" font-size="20" font-weight="400" fill="#1b3246">WME revision</text><rect x="175" y="61" width="410" height="20" fill="#e0e7eb"/><rect x="175" y="61" width="347.98" height="20" fill="#007368"/><text x="690" y="79" text-anchor="end" font-size="22" font-weight="600" fill="#007368">85%</text>
+</svg>

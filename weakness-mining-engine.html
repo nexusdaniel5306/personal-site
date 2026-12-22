@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weakness Mining Engine | Daniel Li</title>
+    <meta name="description" content="How we used execution traces to improve an AI agent’s instructions and tested the revision on unseen tasks in τ²-bench Telecom.">
     <link rel="icon" type="image/webp" href="favicon.webp">
-    <link rel="stylesheet" href="styles.css?v=detail-layout">
+    <link rel="stylesheet" href="styles.css?v=wme">
 </head>
 <body class="detail-page">
     <header>
@@ -15,95 +16,205 @@
     </header>
 
     <main>
-        <section class="page-header">
-            <h2>Weakness Mining Engine</h2>
-        </section>
+        <article class="wme">
+            <h1>Weakness Mining Engine</h1>
 
-        <section class="project-card">
-            <p>For my graduate capstone at UIUC, my team and I are building and researching self-improving agent harnesses.</p>
+            <p><em>How can AI agents learn from their mistakes without retraining the model?</em></p>
 
-            <p>In a nutshell, an agent harness is the environment and software which allows an LLM to use tools and pursue goals. Thus, the performance of an agent is dependent not only on the LLM, but also on the tooling and environment that it lives in. This increases the surface area for mistakes in the output of an agent; a faulty output can come from any tool or environment which the agent uses. Additionally, since the tools are independently developed from the agent, an update to a tool can change how an agent functions drastically.</p>
+            <p>For my graduate capstone at UIUC, my team and I researched how we could use an agent’s past mistakes to improve its performance on new tasks. Once an agent is deployed to production, figuring out what to change can involve manually reading through hundreds of execution traces. Even then, it’s difficult to tell how often a particular mistake occurs or whether a proposed fix will help on future runs.</p>
 
-            <p>Our goal is to help agents become more reliable by identifying where they struggle across many runs, what we call &ldquo;weakness mining&rdquo;.</p>
-        </section>
+            <p>In a nutshell, an agent harness is the software and environment that allow an LLM to use tools and pursue a goal. The harness determines which tools the agent can use, what instructions it receives, and when it stops working on a task. Thus, one way to improve an agent is to modify its harness while keeping the underlying model the same.</p>
 
-        <section class="project-card">
-            <h3>How the process works</h3>
-            <p>Our approach has two connected loops. The first looks for recurring weaknesses in execution traces: records of what an agent did during a run. The second takes a prioritized weakness, investigates its cause, and tests a small change to the harness.</p>
+            <p>We call the process of identifying where an agent struggles across many runs <em>weakness mining</em>. With the support of CCC Intelligent Solutions, Owen Lee, Laurent Shen, and I built the Weakness Mining Engine (WME) to find these recurring issues and rigorously test proposed changes to the agent’s instructions before deploying them to production.</p>
 
-            <figure class="ccc-workflow" aria-labelledby="ccc-workflow-caption">
-                <div class="ccc-evidence">
-                    <strong>Shared evidence from agent runs</strong>
-                    <span>OpenTelemetry / Langfuse &rarr; PostgreSQL</span>
-                    <span>Execution traces, spans, and scores</span>
-                </div>
+            <p>On unseen picture messaging tasks in τ²-bench Telecom, the agent’s success rate increased from <strong>57% to 85%</strong> with one combined revision to its instructions.</p>
 
-                <div class="ccc-loops">
-                    <section class="ccc-loop ccc-loop-mining" aria-labelledby="ccc-mining-title">
-                        <p class="ccc-loop-label">Loop 1 &middot; Scheduled or on demand</p>
-                        <h4 id="ccc-mining-title">Find recurring weaknesses</h4>
-                        <ol class="ccc-steps">
-                            <li>
-                                <strong>Select traces</strong>
-                                <span>Pick eligible records from previous agent runs.</span>
-                            </li>
-                            <li>
-                                <strong>Extract possible causes</strong>
-                                <span>An LLM records structured clues and failure hypotheses.</span>
-                            </li>
-                            <li>
-                                <strong>Group similar failures</strong>
-                                <span>Separate by error type, then cluster summaries by meaning.</span>
-                            </li>
-                            <li>
-                                <strong>Build a weakness catalog</strong>
-                                <span>Name groups, save representative runs, and define how to find matching traces.</span>
-                            </li>
-                        </ol>
-                        <p class="ccc-repeat"><span aria-hidden="true">&#8634;</span> Wait for the next mining run</p>
-                    </section>
-
-                    <section class="ccc-loop ccc-loop-fixing" aria-labelledby="ccc-fixing-title">
-                        <p class="ccc-loop-label">Loop 2 &middot; Independent triage</p>
-                        <h4 id="ccc-fixing-title">Test a targeted fix</h4>
-                        <ol class="ccc-steps">
-                            <li>
-                                <strong>Prioritize and diagnose</strong>
-                                <span>Choose a cataloged weakness; inspect traces and source code.</span>
-                            </li>
-                            <li>
-                                <strong>Propose a small fix</strong>
-                                <span>Make a minimal change to the agent harness.</span>
-                            </li>
-                            <li>
-                                <strong>Benchmark and test</strong>
-                                <span>Check for improvement without unacceptable regressions.</span>
-                            </li>
-                            <li>
-                                <strong>Review and approve</strong>
-                                <span>Passing patches need human review and PR approval before a new harness version.</span>
-                            </li>
-                        </ol>
-                        <p class="ccc-repeat"><span aria-hidden="true">&#8634;</span> Failed tests: revise or reject the patch</p>
-                    </section>
-                </div>
-
-                <div class="ccc-feedback">
-                    <strong>Approved harness</strong>
-                    <span aria-hidden="true">&rarr;</span>
-                    <span>Future agent runs</span>
-                    <span aria-hidden="true">&rarr;</span>
-                    <span>New traces for the next mining cycle</span>
-                </div>
-                <figcaption id="ccc-workflow-caption">The weakness catalog is a handoff for triage. Mining can keep recurring independently of fixes, while future runs feed fresh evidence back into the process.</figcaption>
+            <figure class="article-figure">
+                <a href="assets/weakness-mining-engine/task-success.svg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/task-success.svg" width="700" height="96" alt="On unseen picture messaging tasks, the base harness achieved 57% success and the harness with WME’s revision achieved 85%.">
+                </a>
             </figure>
 
-            <p>The aim is to move from individual failures to patterns we can investigate, then use benchmarks and regression tests to decide whether a proposed fix is worth keeping. A mined weakness is a starting point for diagnosis, not a confirmed root cause.</p>
-        </section>
+            <h2>Problem formulation</h2>
+
+            <p>τ²-bench Telecom simulates interactions between a customer and a support agent. Both can take actions to resolve an issue. For example, the agent can enable roaming on a customer’s account, while the customer can change the settings on their phone.</p>
+
+            <p>Each run produces an execution trace, a record of the conversation, the tools the agent called, and the results of those calls. The benchmark also scores whether the agent completed the task.</p>
+
+            <p>In the <a href="https://wme.demo.silope.com/traces/roaming-abroad?span=roaming-abroad.s022">trace explorer</a>, for example, the customer is using Line B. The agent calls <code>enable_roaming</code> on Line A. The tool succeeds, but the customer still has no mobile data.</p>
+
+            <figure class="article-figure wme-dashboard">
+                <a href="assets/weakness-mining-engine/dashboard-trace-light.jpg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/dashboard-trace-light.jpg" width="1237" height="708" loading="lazy" alt="The trace waterfall highlights the enable_roaming call. Its input specifies Line A and the output reports that roaming was enabled successfully.">
+                </a>
+                <figcaption>The <a href="https://wme.demo.silope.com/">interactive demo</a> replays a saved run on 476 simulated conversations. It uses aliases for customers and phone lines.</figcaption>
+            </figure>
+
+            <p>Another customer could have the same problem because the agent never asked whether they were abroad. The two failures require different changes to the instructions. Our goal was to group failures that a common change to the harness could address.</p>
+
+            <h2>System architecture</h2>
+
+            <p>WME analyzes completed runs offline. The mining stage produces a ranked set of clusters, each linked to representative failures. The diagnosis stage uses those examples to propose a single policy revision. An engineer reviews the changes and can then test the revision against the base harness.</p>
+
+            <figure class="article-figure wme-pipeline">
+                <a href="assets/weakness-mining-engine/pipeline.png" title="Enlarge figure">
+                    <picture>
+                        <source media="(max-width: 779px)" srcset="assets/weakness-mining-engine/pipeline-mobile.png" width="1032" height="5348">
+                        <img src="assets/weakness-mining-engine/pipeline.png" width="2110" height="2734" loading="lazy" alt="WME groups errors and omissions using MPNet embeddings and k-means. It checks representative failures against the code and policy, abstains on unsupported diagnoses, and combines supported fixes for paired testing and human review.">
+                    </picture>
+                </a>
+            </figure>
+
+            <p>We instrumented the agent with OpenTelemetry and collected its traces through Langfuse. A Python worker imports the traces and scores into PostgreSQL so we can analyze the same runs as we iterate on WME.</p>
+
+            <p>One issue we ran into was the amount of repeated information in a trace. Each call to the LLM included the conversation up to that point, so the first message could appear dozens of times.</p>
+
+            <p>We reconstructed each conversation by ordering the messages by step and matching tool calls with their results. This let us pass each message to the extraction model once.</p>
+
+            <figure class="article-figure">
+                <a href="assets/weakness-mining-engine/trace-reconstruction.png" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/trace-reconstruction.png" width="1166" height="448" loading="lazy" alt="Three successive model calls include M1, then M1 and M2, then M1, M2 and M3. The worker reconstructs one ordered copy of the three messages.">
+                </a>
+            </figure>
+
+            <p>Across 476 traces, reconstruction reduced the input to the extraction stage from 1.9 billion to 14.7 million characters. For the 465 runs where we had the original conversation, the reconstructed version matched it field for field.</p>
+
+            <p>We built a Next.js dashboard backed by FastAPI to display each proposed edit alongside the traces that motivated it. The worker saves intermediate results in PostgreSQL so an interrupted evaluation can resume without repeating completed trials.</p>
+
+            <h2>Failure extraction and clustering</h2>
+
+            <p>We use an LLM to extract a list of possible mistakes from each conversation. For each mistake, we record the type of error, a suspected cause, and a reference to the relevant part of the trace.</p>
+
+            <p>Our initial approach often missed steps the agent omitted. In the roaming example, the arguments of a tool call tell us which line the agent modified. Determining whether it should have asked about travel also requires knowing what it was instructed to do.</p>
+
+            <p>We added a second pass over failed runs that gives the LLM the agent’s instructions alongside the conversation. For each suspected omission, WME checks that the model quoted an existing instruction and referenced a valid location in the trace.</p>
+
+            <p>We set aside 56 failed runs to evaluate this change. For each run, we checked whether the model identified at least one action the benchmark required and the agent failed to take.</p>
+
+            <figure class="article-figure">
+                <a href="assets/weakness-mining-engine/omissions.svg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/omissions.svg" width="700" height="96" loading="lazy" alt="The original extraction found at least one required omission in 20 of 56 runs. With the policy available, the model did so in 40 of 56 runs.">
+                </a>
+            </figure>
+
+            <p>However, only 46 of the 133 individual suggestions matched a required action by topic, below our target of 50%. An agent can skip a step that has little bearing on the outcome.</p>
+
+            <p>I decided to keep the additional pass because it identified relevant omissions in twice as many runs. We could then use examples from other runs to evaluate each hypothesis.</p>
+
+            <p>We group the descriptions by error type, convert each description into a vector using an embedding model, and run k-means within each group. This allows us to cluster similar mistakes even when the conversations are worded differently.</p>
+
+            <p>The <a href="https://wme.demo.silope.com/clustering?run=poster-run">cluster map</a> plots each issue as a point. We use the full 768-dimensional vectors for clustering and project them onto two dimensions for display. Selecting a topic lets us inspect the individual issues and open the traces they came from.</p>
+
+            <figure class="article-figure wme-dashboard">
+                <a href="assets/weakness-mining-engine/dashboard-clusters-light.jpg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/dashboard-clusters-light.jpg" width="1465" height="812" loading="lazy" alt="The clustering dashboard plots 1,184 issues across 45 topics. Topic 24 is outlined near the lower center of the map.">
+                </a>
+                <figcaption><a href="https://wme.demo.silope.com/clustering?run=poster-run&amp;cluster=roaming-line-mismatch">Topic 24</a> groups 24 failed conversations where the agent enabled roaming on the wrong line.</figcaption>
+            </figure>
+
+            <p>We initially selected one example from each of the three largest clusters. Two came from runs that had passed. We now select examples from failed runs and rank clusters by the number of distinct failed runs they cover. A mistake repeated five times in one conversation counts once.</p>
+
+            <h2>Diagnosis and policy generation</h2>
+
+            <p>For each cluster we investigate, WME compares examples from failed runs with the agent’s code and instructions. In the roaming example, the agent had access to the phone numbers on the account. Its instructions didn’t specify how to select the right line.</p>
+
+            <p>The <a href="https://wme.demo.silope.com/improvements/combined/combined-revision#edit-2">policy diff in the demo</a> shows how WME revised the roaming instructions. Before enabling roaming, the agent should match the customer’s number to a line. Afterward, it should verify the result on that same line.</p>
+
+            <figure class="article-figure wme-dashboard">
+                <a href="assets/weakness-mining-engine/dashboard-policy-light.jpg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/dashboard-policy-light.jpg" width="1210" height="241" loading="lazy" alt="Edit 2 of the policy asks the agent to clarify travel status, match the affected number to a line, and verify roaming on the same line after the change.">
+                </a>
+            </figure>
+
+            <p>For the held-out experiment, we used a separate development set of 431 conversations, 114 of which failed. WME grouped 1,070 possible issues into 45 clusters and examined three representative failures from each of the ten highest-ranked clusters.</p>
+
+            <figure class="article-figure">
+                <a href="assets/weakness-mining-engine/development.svg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/development.svg" width="700" height="159" loading="lazy" alt="Of 45 clusters, WME reviewed ten and left 35 unreviewed. Six diagnoses informed one revision. WME abstained on four clusters.">
+                </a>
+            </figure>
+
+            <p>One of the six diagnoses concerned roaming. The agent’s policy already specified what to do if a customer was abroad. It left out how the agent would determine whether that rule applied. WME proposed asking about travel when cellular data failed and the customer’s location was unknown.</p>
+
+            <p>We initially generated an edit for each issue independently. Combining the diagnoses allowed WME to specify how the travel check and line verification fit into the same troubleshooting procedure. WME checks that the edits reference permitted files and valid, nonoverlapping line ranges before generating a diff for review.</p>
+
+            <p>In our final iteration, we reused the previous diagnoses and asked the model writing the revision to explain how the agent could determine whether each conditional rule applied.</p>
+
+            <p>On 24 development tasks, the original agent passed 12, our previous revision passed 18, and the final revision passed 21. Since these tasks guided development, we evaluated the final revision separately on unseen tasks.</p>
+
+            <h2>Experimental design and results</h2>
+
+            <p>Over five development iterations, we changed how WME selected examples, diagnosed failures, and wrote edits. WME’s final revision modified six passages across two policy files. We froze that revision before selecting 120 unseen picture messaging tasks.</p>
+
+            <p>For each task, we ran the agent once with the base harness and once with WME’s revised instructions. We reset the phone and account to the same initial state for both runs and used the same random seed. The model, tools, execution loop, and scoring criteria stayed the same.</p>
+
+            <table aria-label="Success on unseen picture messaging tasks">
+                <thead>
+                    <tr><th scope="col">Harness</th><th scope="col">Tasks completed</th><th scope="col">Success rate</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Base harness</th><td>68/120</td><td>57%</td></tr>
+                    <tr><th scope="row">With WME’s revision</th><td>101/119</td><td>85%</td></tr>
+                </tbody>
+            </table>
+
+            <p>One trial with the revised instructions failed to execute, leaving 119 tasks with results for both versions. Comparing them individually let us measure how many tasks the revision fixed and how many it broke.</p>
+
+            <figure class="article-figure">
+                <a href="assets/weakness-mining-engine/paired-outcomes.svg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/paired-outcomes.svg" width="700" height="181" loading="lazy" alt="Of 119 paired tasks, both versions passed 66 and failed 17. Only the revised harness passed 35, and only the base harness passed one.">
+                </a>
+            </figure>
+
+            <p>The revised harness gained 35 tasks and lost one. Across the 119 pairs, that’s a net improvement of <strong>28.6 percentage points</strong> (95% confidence interval of 20 to 37 points). We observed no regressions on 12 additional mobile data tasks.</p>
+
+            <h3>Repeatability</h3>
+
+            <p>In the <a href="https://wme.demo.silope.com/improvements/combined/combined-revision?validation=combined-validation#validation-targeted">dashboard evaluation</a>, WME used the 476 traces shown in the demo to generate a different revision containing nine changes. We tested it on tasks related to the diagnosed failures, tasks the agent had previously passed, and new tasks.</p>
+
+            <figure class="article-figure wme-dashboard">
+                <a href="assets/weakness-mining-engine/dashboard-validation-light.jpg" title="Enlarge figure">
+                    <img src="assets/weakness-mining-engine/dashboard-validation-light.jpg" width="1234" height="242" loading="lazy" alt="The validation dashboard shows all 44 paired tasks. Passes rose from 7 to 14 of 16 targeted tasks, 13 to 16 of 16 controls, and 6 to 11 of 12 unseen tasks.">
+                </a>
+            </figure>
+
+            <p>The base harness passed 26 of the 44 tasks and the revised harness passed 41, with no regressions. When we reran both versions on the 15 improved cases with different random seeds, <strong>eight of the improvements repeated</strong>. The dashboard shows both the initial results and the rechecks so an engineer can account for this variability before adopting a change.</p>
+
+            <h2>Limitations and future work</h2>
+
+            <p>Our primary evaluation covered one agent model and one family of tasks. The unseen tasks combined faults we had encountered individually during development.</p>
+
+            <p>We also evaluated the six policy changes together. In all 35 newly completed tasks, the revised agent ran a cellular speed test. In 18, it asked about travel. To determine how much each change contributed, we could remove one change at a time and repeat the evaluation across several random seeds.</p>
+
+            <p>For this project, we limited WME to revising instructions. An engineer initiates each analysis and decides which changes to apply. I’d like to test how well this process transfers to other agents, particularly when the underlying issue is in how the harness selects tools or verifies that a task is complete.</p>
+        </article>
     </main>
 
     <footer>
         <p>Sponsored by CCC Intelligent Solutions.</p>
     </footer>
+
+    <dialog class="wme-viewer" aria-label="Enlarged figure">
+        <img alt="">
+        <button type="button">Close</button>
+    </dialog>
+    <script>
+        const viewer = document.querySelector('.wme-viewer');
+        const image = viewer.querySelector('img');
+
+        for (const link of document.querySelectorAll('.article-figure > a')) {
+            link.addEventListener('click', event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                const figure = link.querySelector('img');
+                image.src = figure.currentSrc || figure.src;
+                image.alt = figure.alt;
+                viewer.showModal();
+                viewer.scrollTo(0, 0);
+            });
+        }
+
+        viewer.addEventListener('click', () => viewer.close());
+    </script>
 </body>
 </html>

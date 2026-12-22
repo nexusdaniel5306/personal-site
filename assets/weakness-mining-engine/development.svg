@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 159" width="700" height="159" role="img" aria-labelledby="title description" font-family="Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="title">Cluster review</title>
+<desc id="description">WME extracted 1,070 possible issues from 431 conversations. Of 45 clusters, ten were reviewed. Six supported diagnoses informed one revision. WME abstained on four.</desc>
+<rect x="0" y="0" width="700" height="159" fill="#ffffff"/>
+<text x="82" y="24" text-anchor="middle" font-size="20" font-weight="500" fill="#1b3246">10 reviewed</text><path d="M10 45V36H154V45" stroke="#475e70" fill="none" stroke-width="1.3"/><text x="428" y="24" text-anchor="middle" font-size="20" font-weight="400" fill="#475e70">35 unreviewed</text><path d="M170 45V36H690V45" stroke="#97aab6" fill="none" stroke-width="1.3"/><rect x="10" y="54" width="12" height="32" fill="#007368"/>
+<rect x="25" y="54" width="12" height="32" fill="#007368"/>
+<rect x="40" y="54" width="12" height="32" fill="#007368"/>
+<rect x="55" y="54" width="12" height="32" fill="#007368"/>
+<rect x="70" y="54" width="12" height="32" fill="#007368"/>
+<rect x="85" y="54" width="12" height="32" fill="#007368"/>
+<rect x="100" y="54" width="12" height="32" fill="#587289"/>
+<rect x="115" y="54" width="12" height="32" fill="#587289"/>
+<rect x="130" y="54" width="12" height="32" fill="#587289"/>
+<rect x="145" y="54" width="12" height="32" fill="#587289"/>
+<rect x="168" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="183" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="198" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="213" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="228" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="243" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="258" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="273" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="288" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="303" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="318" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="333" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="348" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="363" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="378" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="393" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="408" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="423" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="438" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="453" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="468" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="483" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="498" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="513" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="528" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="543" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="558" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="573" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="588" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="603" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="618" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="633" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="648" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="663" y="54" width="12" height="32" fill="#ced8de"/>
+<rect x="678" y="54" width="12" height="32" fill="#ced8de"/><path d="M51 93V141H68" stroke="#007368" fill="none" stroke-width="1.6"/><text x="77" y="148" text-anchor="start" font-size="20" font-weight="500" fill="#007368">6 diagnoses → 1 revision</text><path d="M126 93V106H171" stroke="#587289" fill="none" stroke-width="1.6"/><text x="180" y="113" text-anchor="start" font-size="20" font-weight="400" fill="#475e70">4 abstentions</text>
+</svg>
